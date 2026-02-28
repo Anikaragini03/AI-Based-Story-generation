@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Story Generator ✨</title>
+  
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2c2e43, #1b1c2a);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: #00e0ff;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(0, 224, 255, 0.7);
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #00e0ff; }
+      to { text-shadow: 0 0 20px #00e0ff, 0 0 30px #007bff; }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      margin-top: 10px;
+      background-color: #fff;
+      color: #333;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      background: linear-gradient(45deg, #00e0ff, #007bff);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(45deg, #00b8ff, #0066ff);
+      box-shadow: 0 0 15px rgba(0, 224, 255, 0.7);
+    }
+
+    .story-box {
+      margin-top: 25px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      min-height: 100px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      white-space: pre-line;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer {
+      margin-top: 30px;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>AI Story Generator ✨</h1>
+  <div class="container">
+    <label for="seed">Enter a seed word:</label>
+    <input type="text" id="seed" placeholder="e.g. magic, ocean, hero..." />
+    <button onclick="generateStory()">Generate Story</button>
+    <div class="story-box" id="story-box"></div>
+  </div>
+
+  <div class="footer">Made with 💡 by AI</div>
+
+  <script>
+    async function generateStory() {
+      const seedWord = document.getElementById("seed").value.trim();
+      const storyBox = document.getElementById("story-box");
+
+      if (!seedWord) {
+        storyBox.innerHTML = "⚠️ Please enter a seed word first.";
+        return;
+      }
+
+      storyBox.innerHTML = "⏳ Generating story...";
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ seed_word: seedWord }),
+        });
+
+        const data = await response.json();
+
+        if (data.story) {
+          storyBox.innerHTML = "✨ " + data.story;
+        } else {
+          storyBox.innerHTML = "❌ Error generating story!";
+        }
+      } catch (error) {
+        storyBox.innerHTML = "🚫 Server not reachable. Make sure Flask is running.";
+      }
+    }
+  </script>
+</body>
+</html>
